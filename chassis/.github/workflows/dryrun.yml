@@ -1,4 +1,4 @@
-name: Validate PR (inspect + dry-run build + compliance gate)
+name: Dryrun
 
 # ┌─ DRAFT — reference shape, not yet the production workflow ──────────────────┐
 # │ This runs an untrusted extract+build, so it MUST stay secrets-free (C1):    │
@@ -13,11 +13,7 @@ name: Validate PR (inspect + dry-run build + compliance gate)
 # generator is never rubber-stamped.
 
 on:
-  pull_request:
-    paths:
-      - "raw_materials/**"
-      - "metadata/version_history.csv"
-      - "metadata/extraction-recipe.yaml"   # extraction-only; NOT the history authority
+  workflow_dispatch:
 
 permissions:
   contents: read          # C1: read-only, no secrets in this untrusted-build job
@@ -41,8 +37,14 @@ jobs:
 
       - name: Inspect uploaded archives (read-only rejection rules)
         run: |
-          shopt -s nullglob
-          swhap inspect raw_materials/**/* --json | tee inspect.json
+          set -eo pipefail
+          find raw_materials -type f \( -name '*.tar' -o -name '*.tar.*' -o -name '*.tgz' -o -name '*.tbz2' -o -name '*.txz' -o -name '*.zip' -o -name '*.7z' -o -name '*.Z' \) | sort > archives.txt
+          echo "Files to inspect:"; cat archives.txt
+          if [ -s archives.txt ]; then
+            xargs -d '\n' swhap inspect --json < archives.txt | tee inspect.json
+          else
+            echo '{"note":"no archives found in raw_materials"}' | tee inspect.json
+          fi
 
       - name: Extract raw_materials -> source_code (strip + .emptydir)
         run: |
@@ -50,12 +52,42 @@ jobs:
           # Open seam: fold extraction into the engine as `swhap extract` (BACKLOG S1).
           python3 scripts/build_source_tree.py --recipe metadata/extraction-recipe.yaml
 
-      - name: Dry-run build (plan only — touches NO refs)
+
+      - name: Build candidate on the runner (local only, nothing pushed)
+        id: build
         run: |
-          EPOCH="$(cat metadata/curation-epoch)"   # committed fixed D4 timestamp
-          swhap build --workbench . --model P --plan \
+          set -eo pipefail
+          EPOCH="$(cat metadata/curation-epoch)"
+          swhap build --workbench . --model P \
             --curation-epoch "$EPOCH" \
-            --plan-file plan.json --json | tee build-plan.json
+            --json | tee build-apply.json
+
+      - name: Create local SourceCode + release tags from candidate
+        run: |
+          set -eo pipefail
+          git branch -f SourceCode "$(jq -er '.branch_ref' build-apply.json)"
+          for t in $(jq -r '.tags[].release_tag' build-apply.json); do
+            git tag -f "$t" "$(jq -r --arg t "$t" '.tags[] | select(.release_tag==$t) | .tag_ref' build-apply.json)"
+          done
+
+      - name: Export repo snapshot (for curator review)
+        run: |
+          python3 - <<'EOF'
+          import json, subprocess
+
+          def git(*a):
+              return subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout
+
+          commits = []
+          for line in git("log", "SourceCode", "--reverse", "--format=%H%x09%s").splitlines():
+              sha, msg = line.split("\t", 1)
+              tags = [t for t in git("tag", "--points-at", sha).split() if not t.startswith("candidate/")]
+              files = len(git("ls-tree", "-r", "--name-only", sha).splitlines())
+              commits.append({"commit": sha[:12], "message": msg, "tags": tags, "files": files})
+
+          json.dump({"SourceCode": commits}, open("repo-snapshot.json", "w"), indent=2)
+          EOF
+            
 
       - name: Compliance gate (TF / BP / CSV / CM / SZ / PI) — RED FAILS
         run: |
@@ -70,6 +102,5 @@ jobs:
           name: swhap-validation
           path: |
             inspect.json
-            plan.json
-            build-plan.json
+            repo-snapshot.json
             validator-report.json
