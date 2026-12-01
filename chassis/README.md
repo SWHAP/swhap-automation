@@ -18,8 +18,9 @@ Each version of the source code has been stacked one upon the other using succes
 
 # The process
 
-This repository was created with the support of the Software Heritage Acquisition Process (SWHAP).
+The archival was made by: [list relevant people or institution, with links]. If needed, add contextual information about the archival process, if it's part of a broader project etc. 
 
+This repository was created with the support of the Software Heritage Acquisition Process (SWHAP).
 For general considerations about the process, check out the [SWHAP guide](https://www.softwareheritage.org/swhap/) as initially published in 2019 with UNESCO.
 For a detailed step by step description of the process, check out the [SWHAP-CLI](https://github.com/SoftwareHeritage/swhapguide/blob/master/SwhapGuide-GitHub-CLI.pdf). The SWHAP@Inria guide is itself a simplified version of the step by step [SHWAP@Pisa guide](https://github.com/SoftwareHeritage/swhapguide/blob/master/SWHAP%40Pisa.pdf) published by the university of Pisa.
 
