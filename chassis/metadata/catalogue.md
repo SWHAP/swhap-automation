@@ -25,7 +25,8 @@ Example of Item links:
   * *Authors:* [Name Surname](./actors.md#name-surname)
   * *Date:* 1970/01/25 (circa) 
   * *Collectors:* [Name Surname](./actors.md#name-surname)
-  * *Description:* 
+  * *Description:*
+  * *License or copyright:*
   * *Notes:* 
   
 
