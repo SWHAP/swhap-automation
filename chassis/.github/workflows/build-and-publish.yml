@@ -102,8 +102,6 @@ jobs:
           path: revalidate.json
 
       - name: Publish (DV-1 divergence guard + supersede lineage)
-        env:
-          SWH_TOKEN: ${{ secrets.SWH_PERSONAL_TOKEN }}
         run: |
           EXTRA=()
           if [ "${{ inputs.supersede }}" = "true" ]; then
