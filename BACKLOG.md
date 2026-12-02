@@ -35,14 +35,9 @@ The exact workflow to set up each new SWHAP workbench will have to be determined
 
 ## Chassis engineering seams
 
-- **S1 — Move extraction into the engine (`swhap extract`)** `engine` `chassis`
-  Today `chassis/scripts/` owns `raw_materials → source_code` (wrapper-strip,
-  `.emptydir`). A second extractor can drift from what the validator checks;
-  one validated code path should own it.
-- **S2 — Thin caller + versioned engine (C5)** `chassis` `ci`
-  Move all logic behind a **versioned reusable workflow / packaged engine** pinned
-  to a tag, so 100s of workbenches update by version bump (a copied-in workflow
-  never auto-updates). Workflows currently install from `engine/` by `@main`.
+- **S1 — Move extraction into the engine (`swhap extract`)** Today `scripts/extract_any.py` and `build_source_tree.py` live in the chassis. Risk: `swhap-validate` and `swhap-inspect` live in the engine. These two implementations can drift apart and disagree. Fix: all the scripts inside the engine, used by everything.
+- **S2 — Thin caller + versioned engine (C5)** 
+  Move all logic behind a **versioned reusable workflow / packaged engine** Today: each workbench has copies of the workflow files and installs the engine from @main. A copied workflow never updates itself. Fix: workflows become a few lines that call a reusable workflow pinned to a version (@v1). To update hundreds of workbenches, you bump the version number.
 - **S3 — Confirm the Save Code Now endpoint / credentials** `chassis`
   Verify the SWH API path; prefer routing through the engine's
   `publish --save-code-now` adapter over a raw curl.
