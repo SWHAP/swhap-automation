@@ -5,6 +5,12 @@ the invariants below, it is wrong — raise it as a decision instead.
 
 ## Three layers, strictly separated
 
+This project can be conceptualized as made up of three distinct layers. 
+- The "deterministic" parts of the process, automates the parts of the archival process which do not require the use of LLMs. This includes performing compliance checks, unpacking the archived source code files, building up the final structure of the repository (see branch model below)
+- An AI assisted layer, that helps generating various metadata files based on initial information available. This AI layer only suggests modifications, all decisions are ultimately done by the curator.
+- A human curator will always be in charge of checking and validating the different parts of the process.
+
+
 ```
    raw archives ──► [1] deterministic pipeline ──► curated workbench ──► SWH
                           ▲            │
@@ -13,30 +19,20 @@ the invariants below, it is wrong — raise it as a decision instead.
                      curator  ◄──   (proposes only)
 ```
 
-1. **Deterministic pipeline** (`engine/`, no AI). Reproducible archive
-   ingestion, checksum/size computation, wrapper stripping, extraction,
-   `.emptydir` preservation, Git-history reconstruction, tagging, and
-   validation. The **only** path by which anything reaches a curated Git ref.
-2. **AI assistant** — infers metadata and drafts documents; **proposes** patches,
-   never writes to protected refs, never touches secrets.
-3. **Human curator** — approves every judgement call; provenance is tracked so a
-   reviewer can see what was observed vs inferred vs approved.
-
-**Design invariant:** *no path exists by which AI output or user input reaches a
-curated ref except through the validated deterministic apply step.*
 
 ## Branch model — Model P (decision D1)
 
-The curated result uses **Model P** (strict separation):
-
-- **`main`** holds only the workbench and metadata (`metadata/`, `raw_materials/`,
-  README, scripts) — never reconstructed source.
-- an orphan **`SourceCode`** branch holds only the reconstructed source tree at
-  its root — never metadata or infra — with **one commit + one annotated tag per
+What will be ultimately stored in the Software Heritage Archive is a Github repository made up of two distinct branches:
+- The **`main branch`** holds the various input files (typically source code files in an archived format as well as metadata) as well as the useful scripts and Github actions required for the process. 
+- an orphan **`SourceCode`** branch allows a future viewer to navigate in the software source code as if it had been developped nowadays. This reconstructed view holds **one commit + one annotated tag per
   release**.
 
+The core of the deterministic pipeline is to automatically generate this two-branch structure, based on the input files.
+
+<!--
 Model G (source on the default branch, as some legacy guide practice) is kept
 only as a read-only legacy/audit profile.
+-->
 
 ## Key compliance invariants
 

@@ -5,10 +5,10 @@ Milestones with exit gates. Current position: **M2 in progress**.
 | Milestone | Goal | Status |
 |---|---|---|
 | **M1** | Deterministic core: builder + validator, proven on Wild_LIFE | ✅ **complete** |
-| **M2** | Non-expert intake + publish | 🔨 **in progress** |
-| **M3** | Second pilot + hardening | ⏳ next |
-| **M4** | Deployment / self-host packaging (D6) | ⏳ |
-| **M5** | Stretch: GitLab parity, RAG package, doc set | ⏳ |
+| **M2** | MVP: a Github template + documentation | 🔨 **in progress** |
+| **M3** | Usability test + define user journey | ⏳ next |
+| **M4** | Beta - A third-party intake iterface + automated curator workflow | ⏳ |
+| **M5** | Usability test | ⏳ |
 
 ## M1 — complete
 
@@ -29,30 +29,30 @@ Exit gate met: a bit-reproducible, validator-green Wild_LIFE regeneration from
 committed inputs; the corrupted published exemplar formally banned as a
 reference.
 
-## M2 — in progress
-
+## M2 — MVP: a Github template + documentation
 - **Publish step + revised-D3 rebuild-and-replace** — ✅ done in `engine/`
   (`swhap publish [--supersede]`, DV-1 divergence guard, snapshot-SWHID lineage;
   346 tests).
-- **Non-expert intake surface (D5)** — 🔨 the GitHub-native `chassis/`: web-UI
-  upload → PR → Actions, wired to the engine. This is the active collaboration.
-- **Curator workflow + legal go/no-go gate** — ⏳.
-- **Usability test (criterion C5)** — ⏳ needs ≥2 named non-expert testers.
+- **Test the Chassis** : ✅ chassis was tested on [Chat-80](https://github.com/mathfichen/Chat-80). Allowed to fix bugs, simplify when possible and make the `archive` workflow work.
+- **Documentation**: ✅ a [dedicated Swhap Guide](https://github.com/mathfichen/swhapguide/blob/master/SwhapGuide-GitHub-Scripts.md) was written.
+- **Publish Github template**: based on the reviewed chassis, an updated Githib template should be published, to be used by third parties
 
-**Where the chassis stands:** a first end-to-end template exists and was driven
-on a real acquisition (see [`../pilots/c-prolog`](../pilots/c-prolog)), which
-surfaced the concrete gaps now tracked as issues. The engine-wired chassis
-closes them.
+## M3 - Usability test + define user journey
+- **User tests** : have the MVP tested by two non-expert users
+- **Define user journey**: based on user feedback, define prefered user journey and use cases. Define specification for further developments
 
-## M3 — next
+## M4 - Beta - A third-party intake iterface + automated curator workflow 
 
-A second real pilot end-to-end through the reconciled chassis, plus hardening
-from what the pilots teach. C-Prolog is the leading candidate — it stresses
-different failure modes than Wild_LIFE (build artifacts in the tree, a companion
-scanned manual, unknown author identity, foreign bundled files).
+- **Third-party intake interface (D5)** — Build a web interface allowing third-party to request a SWHAP and to desposit their source code and meta data. A github form was investigated (see `Intake` folder) but might not be fliexible enough (does not work if mutiple versions to one software for example). To be further specified. 
+- **Curator workflow + legal go/no-go gate** — Automate the curator workflow, that takes the submitted source codes, instantiate a workbench, build the final repo and archive it. Should include validation go/no-go steps
+- **AI generated metadata** - An optional module to automatically generate the metadata files from the input information.
+- **Packaged tooling** - package the tool so another institution can stand up its own instance (D6) — deployment documents as first-class deliverable.
+- **Updated documentation**
 
-## M4 / M5
+## M5 **Usability test (criterion C5)** — Test the Beta version with external users.
 
-M4: package the tool so another institution can stand up its own instance (D6) —
-deployment docs as first-class deliverable. M5 (stretch): GitLab parity, a
-retrieval package for the AI layer, and the four-guide documentation set.
+A second real pilot end-to-end through, possibly on a larger source code based. Could be done on a corpus of Born-Digital litterature
+
+## M6
+- **Github independance** - Migrate actions and workflows in a command line and web interface system. The SWHAP should work on any forge (not just Github)
+

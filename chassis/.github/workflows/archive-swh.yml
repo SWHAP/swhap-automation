@@ -22,14 +22,9 @@ jobs:
       - name: Save Code Now
         env:
           URL: ${{ inputs.target_url || format('https://github.com/{0}', github.repository) }}
-          SWH_TOKEN: ${{ secrets.SWH_PERSONAL_TOKEN }}
         run: |
-          # TODO(confirm endpoint against SWH API docs): the documented Save Code
-          # Now form is  POST /api/1/origin/save/<visit_type>/url/<origin_url>/
-          # The template used POST /api/1/save/ with -F url=... — verify which is
-          # live before relying on this. Prefer routing through the toolkit's own
-          # publish --save-code-now adapter (same code path, already tested).
-          curl -sS -X POST \
-            "https://archive.softwareheritage.org/api/1/origin/save/git/url/${URL}/" \
-            -H "Authorization: Bearer ${SWH_TOKEN}"
+          curl -sS --fail-with-body -X POST \
+            -H "Accept: application/json" \
+            "https://archive.softwareheritage.org/api/1/origin/save/git/url/${URL}/"
+          echo
           echo "Requested archive for ${URL}"
