@@ -3,6 +3,9 @@
 The shared work list. Each item is written to become a GitHub issue once the repo
 is pushed (labels suggested). Grouped by where it comes from.
 
+## Metatask: clean-up AI slope
+- Make all read.me files human readable
+
 ## From the C-Prolog pilot (chassis correctness)
 
 These are the defects the validator found on the first hand-rolled template
@@ -15,8 +18,9 @@ regression".
   Engine uses the fixed `curation-epoch` (D4); verify identical hashes on rebuild.
 
 
-## Provisioning at scale (decision D11)
+## Setting up a new SWHAP workbench (decision D11)
 
+The exact workflow to set up each new SWHAP workbench will have to be determined based on first user interviews. These tasks are too early to pick up.
 
 - **P2 — Provisioning: curator-click → GitHub App** `chassis` `security`
   One code path with a swappable gate. Start manual (curator "Use this template");
