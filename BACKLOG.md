@@ -55,15 +55,3 @@ Fix: added it to the list
 - **W3 — Curation-exclusion manifest** `engine`
   When a curator removes junk or PII from the tree, that's currently done by hand and only noted in the journal. Proposal: a file listing the exclusions, so the clean tree can be rebuilt automatically from the raw archive, the extraction recipe, and that list. Why it matters: build is meant to be reproducible, and hand edits break that.
 
-## Milestone M2 / project (from the roadmap)
-
-- **M1 — Name ≥2 non-expert usability testers (criterion C5)** `project`
-  Recruiting is on the M2 critical path; needed to test the intake honestly.
-- **M2 — Legacy-audit target pair** `project` `engine`
-  Confirm two real published acquisitions to prove backward-compat reading
-  (proposed: `Unipisa/CMM-Workbench` + `mathfichen/chainage_de_contour`).
-- **M3 — Curator workflow + legal go/no-go gate** `chassis` `enhancement`
-  The human-review + license-approval step before publish.
-
-> Not tracked as repo issues: the Wild_LIFE DEC-license outreach and the
-> `stories.k2.services` key rotation are handled outside this repo.
