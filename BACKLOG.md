@@ -38,9 +38,9 @@ The exact workflow to set up each new SWHAP workbench will have to be determined
 - **S1 — Move extraction into the engine (`swhap extract`)** Today `scripts/extract_any.py` and `build_source_tree.py` live in the chassis. Risk: `swhap-validate` and `swhap-inspect` live in the engine. These two implementations can drift apart and disagree. Fix: all the scripts inside the engine, used by everything.
 - **S2 — Thin caller + versioned engine (C5)** 
   Move all logic behind a **versioned reusable workflow / packaged engine** Today: each workbench has copies of the workflow files and installs the engine from @main. A copied workflow never updates itself. Fix: workflows become a few lines that call a reusable workflow pinned to a version (@v1). To update hundreds of workbenches, you bump the version number.
-- **S4 — Split untrusted build from the token (C1/C2)** there currently are two main workflows `dryrun`and `build-and-publish`. `dryrun` unpacks the archives and build SourceCode branch in the runner. If it passes, then `build-and-publish` does the same for good, in the remote repository. Should be enough to guarantee safety, to be double checked
+- **S4 — Split untrusted build from the token (C1/C2)** ✅ there currently are two main workflows `dryrun`and `build-and-publish`. `dryrun` unpacks the archives and build SourceCode branch in the runner. If it passes, then `build-and-publish` does the same for good, in the remote repository. Should be enough to guarantee safety, to be double checked
 - **S5 — Candidate re-validation mechanics** `chassis` `engine`
-  Resolve how `swhap-validate` validates a candidate ref (checkout vs a new flag).
+  Resolve how `swhap-validate` validates a candidate ref (checkout vs a new flag). ✅ the candidate branch is being checked with the `dry-run`workflow
 - **S6 — GitLab / platform abstraction (C6, D6)** `engine`
   Keep the engine a plain CLI/container behind an interface; Actions, the
   generate API, Environments, and typed issue-forms are GitHub-only and won't
