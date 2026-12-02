@@ -17,10 +17,7 @@ regression".
 
 ## Provisioning at scale (decision D11)
 
-- **P1 — Stand up the intake front door** `intake` `chassis`
-  Deploy [`intake/`](intake/) as its own repo (`SWHAP-workbenches/swhap-intake`,
-  internal): the reachable "Acquire legacy software" form. Contributor's whole
-  contract is one issue — no repo creation, no PR.
+
 - **P2 — Provisioning: curator-click → GitHub App** `chassis` `security`
   One code path with a swappable gate. Start manual (curator "Use this template");
   later a GitHub App using the generate-from-template API with a **short-lived
