@@ -18,7 +18,7 @@ regression".
   Engine uses the fixed `curation-epoch` (D4); verify identical hashes on rebuild.
 
 
-## Setting up a new SWHAP workbench (decision D11)
+## Instantiating a new SWHAP workbench (decision D11)
 
 The exact workflow to set up each new SWHAP workbench will have to be determined based on first user interviews. These tasks are too early to pick up.
 
@@ -33,14 +33,15 @@ The exact workflow to set up each new SWHAP workbench will have to be determined
   outsiders can't create in the org anyway); apply branch protection post-create
   (templates carry none).
 
-## Chassis engineering seams
+## Chassis and engine engineering
 
-- **S1 — Move extraction into the engine (`swhap extract`)** Today `scripts/extract_any.py` and `build_source_tree.py` live in the chassis. Risk: `swhap-validate` and `swhap-inspect` live in the engine. These two implementations can drift apart and disagree. Fix: all the scripts inside the engine, used by everything.
-- **S2 — Thin caller + versioned engine (C5)** 
+- **S1 — All scripts inside the engine** `engine` `chassis` Today `scripts/extract_any.py` and `build_source_tree.py` live in the chassis. Risk: `swhap-validate` and `swhap-inspect` live in the engine. These two implementations can drift apart and disagree. Fix: all the scripts inside the engine, used by everything.
+- **S2 — Thin caller + versioned engine (C5)** `chassis` `ci` 
   Move all logic behind a **versioned reusable workflow / packaged engine** Today: each workbench has copies of the workflow files and installs the engine from @main. A copied workflow never updates itself. Fix: workflows become a few lines that call a reusable workflow pinned to a version (@v1). To update hundreds of workbenches, you bump the version number.
+- **S3 — Confirm the Save Code Now endpoint / credentials** `chassis` Verify the SWH API path ✅ the `archive` workflow is now working. Now SWH private token is needed. 
 - **S4 — Split untrusted build from the token (C1/C2)** ✅ there currently are two main workflows `dryrun`and `build-and-publish`. `dryrun` unpacks the archives and build SourceCode branch in the runner. If it passes, then `build-and-publish` does the same for good, in the remote repository. Should be enough to guarantee safety, to be double checked
 - **S5 — Candidate re-validation mechanics** `chassis` `engine`
-  Resolve how `swhap-validate` validates a candidate ref (checkout vs a new flag). ✅ the candidate branch is being checked with the `dry-run`workflow
+  Resolve how `swhap-validate` validates a candidate ref (checkout vs a new flag). ✅ the candidate branch is being checked during the `dry-run`workflow
 - **S6 — GitLab / platform abstraction (C6, D6)** `engine`
   Keep the engine a plain CLI/container behind an interface; Actions, the
   generate API, Environments, and typed issue-forms are GitHub-only and won't
@@ -48,31 +49,14 @@ The exact workflow to set up each new SWHAP workbench will have to be determined
 
 ## Quality gap surfaced by the pilot (engine)
 
-- **Q1 — Curation-noise + PII lint (advisory)** `engine` `enhancement` `security`
-  Neither the template nor the engine flags in-tree build artifacts (`.o`, `.out`,
-  `*.save`), macOS AppleDouble files (`._*`), or foreign bundled files. Tree-
-  fidelity *passes* faithful junk. Add a curator-approvable heuristic lint —
-  **including a PII content-scan** (C-Prolog #2 shipped a stranger's SSN in
-  `hw4.pl`; PI-1 only lints the CSV today, not file contents).
+- **Q1 — Curation-noise + PII lint (advisory)** `engine` `enhancement` `security` Old archives often contain junk that was never meant to be part of the source: compiled files (.o, .out), editor saves (*.save), macOS leftovers (._*, called AppleDouble files), or files from other projects bundled in by accident. The Tree Fidelity checks only only verifies that git match the tarball?". If the junk is in the tarball, git matching it is a pass. The checker faithfully approves the junk. Proposal: a lint that flags suspicious files. "Advisory" and "curator-approvable" mean it warns and a curator can accept or exclude, instead of failing outright.
+PII content scan: PII is personal data. On a test project (C-Prolog #2), a stranger's Social Security number was found inside a source file (hw4.pl) and went through. Current PI-1 check only looks at emails in the CSV, not inside files. 
 - **W1 — BP-2 allowlist must permit `codemeta.json` at root** `engine` `bug` ✅ **done**
-  Architecture B5 promotes `codemeta.json` to the default-branch root (SWH indexes
-  only there), but `_MAIN_ALLOW` rejected it → BP-2 FAIL (found on C-Prolog #2).
-  Fixed: `codemeta.json` added to `_MAIN_ALLOW` in `branch_purity.py`; regression
-  test `test_bp2_codemeta_at_root_allowed` added. Confirmed on C-Prolog #2 rebuilt
-  with root codemeta → 0 FAIL / 1 WARN / 21 PASS; full validator suite 131 passed.
-- **W2 — Workbench self-CI vs branch-purity** `engine` `chassis` ✅ **done**
-  `.github/` was not in `_MAIN_ALLOW`, so a provisioned workbench couldn't carry
-  its own CI without failing BP-2. Ruling: `.github/` is allowed **on the
-  workbench branch** (workbench infrastructure) and **forbidden on `SourceCode`**
-  (source-only). Fixed: `.github` added to `_MAIN_ALLOW` and to the SourceCode
-  forbidden list; regression tests `test_bp2_github_ci_on_main_allowed` +
-  `test_bp2_github_on_sourcecode_forbidden`. Added `chassis/.github/workflows/
-  self-validate.yml` (read-only, secrets-free compliance heartbeat). The
-  thin-caller-of-a-versioned-reusable-workflow restructure remains **S2**.
+The branch-purity rule (BP-2) has an allowlist of what may sit on the workbench branch (_MAIN_ALLOW). `Publish` copies codemeta.json to the root because Software Heritage only reads it there. The allowlist didn't include it, so BP-2 failed.
+Fix: added it to the list
+- **W2 — Workbench self-CI vs branch-purity** `engine` `chassis` ✅ **done** A workbench wants its own workflows in .github/, but .github wasn't allowed on the workbench branch, so BP-2 failed. Ruling: allowed on the main branch, forbidden on SourceCode, which must hold source only.
 - **W3 — Curation-exclusion manifest** `engine`
-  Record the curator's noise/PII exclusions so the curated tree is reproducible
-  from raw + extraction-recipe + exclusions (today the exclusions are hand-applied
-  and only documented in the journal).
+  When a curator removes junk or PII from the tree, that's currently done by hand and only noted in the journal. Proposal: a file listing the exclusions, so the clean tree can be rebuilt automatically from the raw archive, the extraction recipe, and that list. Why it matters: build is meant to be reproducible, and hand edits break that.
 
 ## Milestone M2 / project (from the roadmap)
 
