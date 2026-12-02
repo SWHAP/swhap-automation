@@ -10,7 +10,8 @@ is pushed (labels suggested). Grouped by where it comes from.
 
 Bugs have been found and fixed by testing out the chassis on C-Prolog and Chat-80. They have been fixed. Just the one below to be double checked
 
-- **B3 — Bit-reproducible dates, no noon-UTC fabrication** `chassis` `bug`
+- **B1 - codemeta.json** file should be at the root of the repo
+- **B2 — Bit-reproducible dates, no noon-UTC fabrication** `chassis` `bug`
   Template defaulted year-only dates to noon UTC and set committer=author date.
   Engine uses the fixed `curation-epoch` (D4); verify identical hashes on rebuild.
 
