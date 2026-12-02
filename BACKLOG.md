@@ -8,10 +8,7 @@ is pushed (labels suggested). Grouped by where it comes from.
 
 ## From the C-Prolog pilot (chassis correctness)
 
-These are the defects the validator found on the first hand-rolled template
-([pilots/c-prolog](pilots/c-prolog)). The engine-wired [`chassis/`](chassis)
-closes them by construction; each issue is "confirm the chassis clears it + add a
-regression".
+Bugs have been found and fixed by testing out the chassis on C-Prolog and Chat-80. They have been fixed. Just the one below to be double checked
 
 - **B3 — Bit-reproducible dates, no noon-UTC fabrication** `chassis` `bug`
   Template defaulted year-only dates to noon UTC and set committer=author date.
