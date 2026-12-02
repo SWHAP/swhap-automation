@@ -7,65 +7,46 @@ correctly.
 
 SWHAP is the [Software Heritage Acquisition
 Process](https://www.softwareheritage.org/): the method for rescuing historic
-software, reconstructing its release history, and archiving it with provenance.
-Doing it by hand is expert work. This project automates the deterministic parts,
-uses AI to *propose* (never impose) the metadata, and keeps a human curator in
-the loop for every judgement call.
+software, reconstructing its release history, and archiving it with provenance. For more generic information about the SWHAP, you can visit the dedicated page on [Software Heritage website](https://www.softwareheritage.org/swhap/). 
 
-Software Heritage runs this tooling on its own acquisitions — it is **instance
-zero** of a model where each institution self-hosts its own curation workbench.
 
-> **This is the development hub** — where the tooling is built. It is not where
-> you hand in software.
-> - **Have old software to preserve?** You don't come here — you'll file one
->   request at the acquisition front door (a curator sets everything up for you).
->   See the contributor path in [`CONTRIBUTING.md`](CONTRIBUTING.md) §A.
-> - **Building or curating the tooling?** Read on, then
->   [`docs/onboarding.md`](docs/onboarding.md).
+Performing the SWHAP by hand is documented in this [dedicated guide](https://github.com/SoftwareHeritage/swhapguide/blob/master/SwhapGuide-GitHub-CLI.pdf), but is a tedious work. 
+This project automates the SWHAP process. As a first instance, the project focuses on automating the "deterministic" parts of the process, which do not require the use of LLMs.
+As a second step, the project will investigate the use of LLMs for semi-automatically generating the different metadata files used in the process. The determinist and AI layer will be kept strictly separated.  The AI layer **proposes** changes; it never silently mutates the result. A human curator will always be in charge of checking and validating the different parts of the process. 
 
-## The three layers (hard separation between them)
-
-1. **Deterministic pipeline** (`engine/`) — no AI, fully reproducible: archive
-   ingestion, checksums, wrapper-stripping, extraction, Git-history
-   reconstruction from a version manifest, tagging, and a compliance validator.
-   Runs identically on a laptop and in CI.
-2. **AI assistant layer** — infers metadata and drafts `catalogue.md` /
-   `codemeta.json` / `journal` entries, explains warnings, asks guided
-   questions. It **proposes** changes; it never silently mutates the result.
-3. **Human-in-the-loop review** — license interpretation, attribution, inferred
-   dates, release selection, and final submission always require a curator's
-   approval.
-
-Every metadata item is tagged with its provenance: **observed / computed /
-inferred / user-provided / curator-approved**.
+This tooling is initially developped for the own needs of Sotware Heritage. It is **instance zero** of a model where each institution self-hosts its own instance.
 
 ## Repository map
 
 | Path | What it is |
 |---|---|
-| `engine/` | The verified deterministic toolkit (`swhap-core` builder + `swhap-validate` compliance checker), subtree-merged with its full history; **346 tests**. |
-| `intake/` | Scaffold for the standing **intake repo** — the contributor front door (the "Acquire legacy software" form). Deployed as its own repo, not run here. |
-| `chassis/` | The per-acquisition **workbench template** — copied out per acquisition; its workflows do **not** run in this monorepo. Wired to `engine/`; under active co-development. |
+| `engine/` | The engine holds the different scripts and files used for the deterministic part of the automated process. In particular, `swhap-validate` holds various compliance checkers and `swhap-core` holds the actual automation scripts.|
+| `chassis/` | For each software archival project, an instance of the chassis (called **workbench**) needs to be instantiated. This can be done easily by copying the matching [Github template](https://github.com/SWHAP/swhap-workbench-template). It contains various workflows that pull from the engine.  |
+| `intake/` | A template for a future frontdoor, allowing a third aprty to submit a legacy software. Not operationnal yet. |
 | `docs/` | The binding decisions, architecture, roadmap, and a plain-language glossary. **Read `docs/` before proposing design changes.** |
 | `pilots/` | Real acquisitions used as evidence and test cases (currently C-Prolog). |
 
 ## Status
 
-**Milestone M2 (non-expert intake + publish) in progress.** M1 is complete: the
-deterministic builder is bit-reproducible, the validator catches real history
-corruption, and Wild_LIFE has been regenerated correctly under the ruled branch
-layout. See [`docs/roadmap.md`](docs/roadmap.md) for where we are and what's next.
+**M2 — MVP: a Github template + documentation**
+- **Test the Chassis** : ✅ chassis was tested on [Chat-80](https://github.com/mathfichen/Chat-80). Allowed to fix bugs, simplify when possible and make the `archive` workflow work.
+- **Documentation**: ✅ a [dedicated Swhap Guide](https://github.com/mathfichen/swhapguide/blob/master/SwhapGuide-GitHub-Scripts.md) was written.
+- **Publish Github template**: based on the reviewed chassis, an updated Githib template should be published, to be used by third partiesSee [`docs/roadmap.md`](docs/roadmap.md) for where we are and what's next.
 
 ## Getting involved
 
-- **Building the tooling?** Start at [`docs/onboarding.md`](docs/onboarding.md)
-  — it sequences the reading, then [`CONTRIBUTING.md`](CONTRIBUTING.md) §B.
-- **Curator / operator** deploying an instance? See [`intake/`](intake/) (the
-  front door) and [`chassis/README.md`](chassis/README.md) (the workbench template).
-- **Handing in software?** The one-form contributor path is
-  [`CONTRIBUTING.md`](CONTRIBUTING.md) §A.
-- Unsure what a code like `Model P`, `BP-3`, `D4`, or `C5` means?
+### Building the tooling?
+
+Start at [`docs/onboarding.md`](docs/onboarding.md)
+  — it sequences the reading, then [`CONTRIBUTING.md`](CONTRIBUTING.md) §B. Unsure what a code like `Model P`, `BP-3`, `D4`, or `C5` means?
   [`docs/glossary.md`](docs/glossary.md) has all of them in plain terms.
+
+### Archive legacy code
+
+If you own legacy software you would like to preserve, you can either:
+- Perform the SWHAP yourself, using the [Github template](https://github.com/SWHAP/swhap-workbench-template) we developped for you, and the [matching documentation](https://github.com/mathfichen/swhapguide/blob/master/SwhapGuide-GitHub-Scripts.md) [link to update once PR accepted] 
+- [Contact Software Heritage](https://odoo.softwareheritage.org/en_GB/contactus) describing the source code material and data at your disposal and requesting Software Heritage support for archiving it
+ 
 
 ## License
 
