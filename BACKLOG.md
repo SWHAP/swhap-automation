@@ -22,6 +22,7 @@ regression".
 
 The exact workflow to set up each new SWHAP workbench will have to be determined based on first user interviews. These tasks are too early to pick up.
 
+- **P1 - Set up an intake interface**, in which a legacy source code + metadata can be submitted by a third party for archival. SHould be intergrated with the rest of the workflow. 
 - **P2 — Provisioning: curator-click → GitHub App** `chassis` `security`
   One code path with a swappable gate. Start manual (curator "Use this template");
   later a GitHub App using the generate-from-template API with a **short-lived
