@@ -1,4 +1,4 @@
-name: Archive on Software Heritage (optional, post-publish)
+name: Archive on Software Heritage
 
 # Kept minimal and MANUAL: automatic final SWH ingestion is out of MVP scope
 # (D7). Run this only AFTER a green build-and-publish. Unchanged in spirit from
@@ -13,18 +13,45 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   swh-save:
     runs-on: ubuntu-latest
     steps:
-      - name: Save Code Now
+      - uses: actions/checkout@v4
+        with:
+          ref: SourceCode
+          path: sc
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: wb
+
+      - name: Save code now
         env:
           URL: ${{ inputs.target_url || format('https://github.com/{0}', github.repository) }}
         run: |
-          curl -sS --fail-with-body -X POST \
-            -H "Accept: application/json" \
+          curl -sS --fail-with-body -X POST -H "Accept: application/json" \
             "https://archive.softwareheritage.org/api/1/origin/save/git/url/${URL}/"
           echo
-          echo "Requested archive for ${URL}"
+
+      - name: Write SWH badges to README
+        working-directory: wb
+        run: |
+          REV="$(git rev-parse HEAD)"
+          DIR="swh:1:dir:$(git rev-parse 'HEAD^{tree}')"
+          python3 scripts/swh_badges.py \
+            --origin "https://github.com/${{ github.repository }}" \
+            --dir "$DIR" --rev "$REV"
+
+
+      - name: Commit README
+        working-directory: wb
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --staged --quiet || git commit -m "docs: update SWH badges"
+          git push
